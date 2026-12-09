@@ -15,6 +15,35 @@ button.pri,header button.on{background:var(--p);color:#fff;border-color:var(--p)
 .row{display:flex;gap:8px;flex-wrap:wrap}.tag{display:inline-block;padding:2px 8px;border-radius:99px;border:1px solid var(--b);font-size:13px;margin:2px}
 .g{color:var(--ok)}.r{color:var(--ko)}input[type=number]{width:80px;padding:6px;background:var(--c);border:1px solid var(--b);border-radius:6px}
 @media print{header,button{display:none}}
+
+/* Visual refresh */
+:root{--bg:#f4f6fb;--c:#fff;--t:#18243a;--m:#526178;--p:#3949ab;--b:#dce2ed;--ok:#176b3a;--ko:#a92535;--on:#fff;--soft:#eef0ff;--shadow:0 6px 24px #172b5010;color-scheme:light}
+[data-th=dark]{--bg:#101522;--c:#1b2333;--t:#f0f3fa;--m:#b4bfd2;--p:#a9b5ff;--b:#39445a;--ok:#83e5a5;--ko:#ff9da8;--on:#151d39;--soft:#293453;--shadow:none;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-th=light]){--bg:#101522;--c:#1b2333;--t:#f0f3fa;--m:#b4bfd2;--p:#a9b5ff;--b:#39445a;--ok:#83e5a5;--ko:#ff9da8;--on:#151d39;--soft:#293453;--shadow:none;color-scheme:dark}}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.65}
+header{z-index:10;display:block;padding:14px 16px 10px;box-shadow:var(--shadow)}
+header b{display:block;font-size:19px;letter-spacing:-.6px;margin-bottom:10px}
+#nv{display:flex;flex-wrap:wrap;gap:6px}
+#nv button{white-space:nowrap;font-size:14px;min-height:44px;padding:8px 12px;border-radius:12px}
+main{max-width:900px;padding:24px 20px 48px;overflow-wrap:anywhere}
+.card{border-radius:20px;padding:24px;margin-bottom:16px;box-shadow:var(--shadow);min-width:0}
+#app>.card:first-child{border-top:4px solid var(--p)}
+h2,h3{line-height:1.25;letter-spacing:-.035em;margin-top:0}h2{font-size:clamp(1.5rem,4vw,2rem)}h3{font-size:1.2rem}p{margin:12px 0}
+button,select,input:not([type=hidden]):not([type=file]),textarea{min-height:44px;border-radius:12px;max-width:100%;font-size:1rem}
+button{font-weight:600;padding:10px 16px;transition:background .15s,border-color .15s}
+button.pri,header button.on{background:var(--p);color:var(--on);border-color:var(--p)}
+button:not(.pri):not(.on):not(:disabled):hover{border-color:var(--p)}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+input,select,textarea{background:var(--c);color:var(--t);border:1px solid var(--b);padding:8px 10px;font:inherit}
+input[type=number]{width:90px}textarea{width:100%}
+.opt{padding:14px 16px;font-weight:500;white-space:normal}
+.opt.ok::after{content:" ✓";font-weight:700;color:var(--ok)}.opt.ko::after{content:" ✕";font-weight:700;color:var(--ko)}
+.m{font-size:.9rem}.tag{background:var(--soft);border-color:transparent;padding:4px 10px;line-height:1.4}.bar{height:10px;border-radius:99px}.bar i{border-radius:99px}
+.row{align-items:center;gap:10px}summary{cursor:pointer;padding:8px 0}table{max-width:100%}img{max-width:100%}
+@media(max-width:600px){header{padding-top:10px}#nv{flex-wrap:nowrap;overflow-x:auto;padding:3px 4px 7px;scrollbar-width:thin}#nv button{flex:none}main{padding:16px 12px 32px}.card{padding:18px 16px;border-radius:18px}button{padding:10px 13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{header{display:none}.card{box-shadow:none}}
 </style></head><body>
 <header><b>English Academy B2</b><span id="nv" class="row"></span></header><main id="app"></main>
 
