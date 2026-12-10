@@ -23,3 +23,43 @@ async def main():
    else:
     await edge_tts.Communicate(t,voice,rate='-5%').save(str(dest))
 asyncio.run(main())
+
+
+# Generate audio for all remaining course lessons.
+import json, re, asyncio
+from pathlib import Path
+async def generate_course():
+    html=Path('index.html').read_text(encoding='utf-8')
+    dec=json.JSONDecoder()
+    units={}
+    for m in re.finditer(r'(?:const COURSE_UNITS=|Object\.assign\(COURSE_UNITS,)(\{)',html):
+        obj,_=dec.raw_decode(html[m.start(1):])
+        units.update(obj)
+    for uid,u in units.items():
+        if uid=='course_a1_1': continue
+        slides=[('Benvenuta, Lilly!',u['title'],'','')]
+        theory=u['theory']
+        marker=next((i for i,t in enumerate(theory) if t.startswith('ESEMPI')),-1)
+        for i,t in enumerate(theory):
+            if re.match(r'^(Obiettivo|SPIEGAZIONE|ESEMPI|RIEPILOGO)',t): continue
+            parts=t.split(' — ')
+            if len(parts)>1: slides.append(('Esempio',parts[1],parts[0],parts[1]))
+            elif marker>=0 and i>marker: slides.append(('Esempio','Ascolta e ripeti.',t,''))
+            else: slides.append(('Studiamo insieme',t,'',''))
+        slides.append(('Tocca a te!',u['task'],u['model'],''))
+        folder=Path('classroom-audio')/uid
+        folder.mkdir(parents=True,exist_ok=True)
+        for i,slide in enumerate(slides,1):
+            for lang,t,voice in [('it',slide[1],'it-IT-ElsaNeural'),('en',slide[2],'en-US-EmmaNeural')]:
+                if not t: continue
+                path=folder/f'{i}-{lang}.mp3'
+                if path.exists() and path.stat().st_size>100: continue
+                for attempt in range(3):
+                    try:
+                        await edge_tts.Communicate(t,voice,rate='-5%').save(str(path))
+                        break
+                    except Exception:
+                        path.unlink(missing_ok=True)
+                        if attempt==2: raise
+                        await asyncio.sleep(3*(attempt+1))
+asyncio.run(generate_course())
