@@ -189,7 +189,14 @@ function logA(k,n){const d=S.log[day()]=S.log[day()]||{w:0,q:0};d[k]+=n}
 const mk=(a,id)=>({id,lv:a[0],t:a[1],en:a[2],ipa:a[3],pos:a[4],it:a[5],ex:a[6],xi:a[7],syn:a[8],ant:a[9],col:a[10]});
 const W=()=>{const s=new Set(),r=[],add=(a,id)=>{const k=nm(a[2]);if(!s.has(k)){s.add(k);r.push(mk(a,id))}};DV.w.forEach((a,i)=>add(a,(DV.ids||[])[i]||'w'+i));Object.keys(S.packs).forEach(p=>S.packs[p].w.forEach((a,i)=>add(a,'p'+p+'_'+i)));S.my.forEach((a,i)=>add(a,'c'+i));return r};
 const wst=id=>S.v[id]||(S.v[id]={b:-1,due:0,fav:0}),isDue=w=>{const s=S.v[w.id];return !s||s.b<0||s.due<=day()},vdue=()=>W().filter(isDue);
-function say(t){if(!('speechSynthesis' in window)){alert('La sintesi vocale non è disponibile in questo browser.');return}const u=new SpeechSynthesisUtterance(t);u.lang=S.acc;u.rate=[.7,.9,1,1.15].includes(S.audioRate)?S.audioRate:.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
+let activeSpeech=null;
+if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>speechSynthesis.getVoices())}
+function say(t){if(!('speechSynthesis' in window)){alert('La sintesi vocale non è disponibile. Apri il sito in Safari o Chrome.');return}
+const syn=window.speechSynthesis;const lang=/^en(-|$)/i.test(S.acc||'')?S.acc:'en-GB';const u=new SpeechSynthesisUtterance(String(t));u.lang=lang;u.volume=1;u.rate=[.7,.9,1,1.15].includes(S.audioRate)?S.audioRate:.9;
+const voices=syn.getVoices();const v=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase()&&v.localService)||voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+if(syn.speaking||syn.pending)syn.cancel();activeSpeech=u;let started=false;let failed=false;const timer=setTimeout(()=>{if(!started&&!failed&&activeSpeech===u){failed=true;alert('Audio non avviato. Controlla il volume multimediale, apri il sito direttamente in Safari e verifica che sia installata una voce inglese nelle impostazioni di iPhone.');}},5000);
+u.onstart=()=>{started=true;clearTimeout(timer)};u.onend=()=>{clearTimeout(timer);if(activeSpeech===u)activeSpeech=null};u.onerror=e=>{clearTimeout(timer);if(activeSpeech!==u||e.error==='canceled'||e.error==='interrupted')return;failed=true;activeSpeech=null;alert('Impossibile riprodurre la voce inglese. Controlla le impostazioni vocali del dispositivo e riprova in Safari.')};try{if(syn.paused)syn.resume();syn.speak(u)}catch(e){clearTimeout(timer);alert('Audio non disponibile in questo browser.')}
+}
 function rate(id,r){const s=wst(id);if(r==0){s.b=0;s.due=day()+1}else if(r==1){s.b=Math.max(s.b,0);s.due=day()+2}else{s.b=Math.min(s.b+1,INT.length-1);s.due=day()+INT[s.b]}logA('w',1);save()}
 function fav(id){wst(id).fav^=1;save();voc()}
 function home(){const f=S.diag[0],c=last(),ws=W(),kn=ws.filter(w=>(S.v[w.id]||{b:-1}).b>=2).length,dl_=S.exam?Math.ceil((new Date(S.exam)-Date.now())/864e5):null,
