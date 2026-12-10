@@ -3,6 +3,6 @@ rows = [["Oggi impariamo a salutare e presentarci. Alla fine saprai iniziare una
 async def main():
  p=pathlib.Path('classroom-audio'); p.mkdir(exist_ok=True)
  for i,(it,en) in enumerate(rows,1):
-  for lang,t,voice in [('it',it,'it-IT-ElsaNeural'),('en',en,'en-GB-SoniaNeural')]:
+  for lang,t,voice in [('it',it,'it-IT-ElsaNeural'),('en',en,'en-US-EmmaNeural')]:
    await edge_tts.Communicate(t,voice,rate='-5%').save(str(p/f'{i}-{lang}.mp3'))
 asyncio.run(main())
